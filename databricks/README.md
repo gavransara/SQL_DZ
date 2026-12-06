@@ -26,14 +26,14 @@ Dodatno je kreirana kolona trajanje_min, koja predstavlja trajanje dostave u min
 Gold layer sadrzi agregirane podatke namenjene poslovnoj analizi i izvestavanju.
 
 Predlozene su dve gold tabele :
-- dostave_po_danu : ova tabela sadrzi podatke agregirane po datumu preuzimanja dostave, o ukupnom broju dostava i ukupnoj vrednosti porudzbina. 
-Poslovno pitanje na koje odgovara je : Kojim danima se realizuje najveci broj dostava i ostvaruje najveca ukupna vrednost porudzbina ?
-Nivo granularnosti je dnevni, tj jedan red predstavlja jedan kalendarski dan.
+- dostave_po_danu : ova tabela sadrzi podatke agregirane po datumu preuzimanja dostave, o ukupnom broju dostava i ukupnoj vrednosti porudzbina.  
+Poslovno pitanje na koje odgovara je : Kojim danima se realizuje najveci broj dostava i ostvaruje najveca ukupna vrednost porudzbina ?  
+Nivo granularnosti je dnevni, tj jedan red predstavlja jedan kalendarski dan.  
 Dnevna granularnost omogucava pracenje trendova, identifikaciju najprometnijih odnosno najmanje prometnih dana, kao i poredjenje obima poslovanja tokom razlicitih perioda. Takodje, ovako agregirana tabela se moze povezati sa kalendarskom tabelom, pa se moze vrsiti analiza po danima u nedelji. Podaci se mogu dodatno agregirati na nedeljnom, mesecnom i kvartalnom nivou.
 
-- dostave_po_regionu : ova tabela sadrzi podatke agregirane po regionu i kurirskoj sluzbi, o ukupnom broju dostava, prosecnom trajanju dostave u minutima, procentu dostava koji kasne.
-Zakasnelom dostavom se smatraju dostave cije trajanje je vece od obecanog vremena dostave koje je definisano za odgovarajucu kurirsku sluzbu.
-Za odredjivanje regiona i obecanog vremena koriscene su tabele zone_dostave i kurirske_sluzbe.
-Poslovno pitanje na koje odgovara je : Koje kurirske sluzbe imaju najveci procenat zakasnelih dostava i kakve su performanse izmedju regiona ?
-Nivo granularnosti je region i kurirska sluzba, tj jedan red predstavlja jednu kombinaciju regiona i kurirske sluzbe za posmatani period. Regionom se smatra region magacina iz kog je dostava preuzeta (pickup_location_id).
+- dostave_po_regionu : ova tabela sadrzi podatke agregirane po regionu i kurirskoj sluzbi, o ukupnom broju dostava, prosecnom trajanju dostave u minutima, procentu dostava koji kasne.  
+Zakasnelom dostavom se smatraju dostave cije trajanje je vece od obecanog vremena dostave koje je definisano za odgovarajucu kurirsku sluzbu.  
+Za odredjivanje regiona i obecanog vremena koriscene su tabele zone_dostave i kurirske_sluzbe.  
+Poslovno pitanje na koje odgovara je : Koje kurirske sluzbe imaju najveci procenat zakasnelih dostava i kakve su performanse izmedju regiona ?  
+Nivo granularnosti je region i kurirska sluzba, tj jedan red predstavlja jednu kombinaciju regiona i kurirske sluzbe za posmatani period. Regionom se smatra region magacina iz kog je dostava preuzeta (pickup_location_id).  
 Ovakva granularnost omogucava poredjenje performansi razlicitih kurirskih sluzbi unutar istog regiona, kao i poredjenje performansi jedne kurirske sluzbe izmedju razlicitih regiona. Podaci se dalje mogu agregirati na nivou regiona ili kurirske sluzbe. Prilikom agregiranja prosecnog trajanja dostava u minutima i procentu dostava koje kasne, treba koristiti ponderisani prosek na osnovu broja dostava. Tabela se moze povezati sa drugim tabelama preko regiona i naziva kurirske sluzbe, ukoliko su odgovarajuci kljucevi jedinstveni u povezanim tabelama.
