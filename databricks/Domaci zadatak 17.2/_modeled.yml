@@ -1,0 +1,123 @@
+version: 2
+
+models:
+  - name: fact_dostave
+    description: 'Jedan red = jedna dostava'
+    columns:
+      - name: delivery_id
+        description: 'Jedinstveni identifikator dostave'
+      - name: datum_key
+        description: 'Datum preuzimanja paketa'
+      - name: sluzba_key
+        description: 'Kurirska sluzba key'
+      - name: pickup_zona_key
+        description: 'Zona preuzimanja'
+      - name: dropoff_zona_key
+        description: 'Zona isporuke'
+      - name: payment_type
+        description: 'Tip placanja'
+      - name: package_count
+        description: 'Broj paketa u dostavi'
+      - name: delivery_fee
+        description: 'Cena dostave u RSD'
+      - name: delivery_distance
+        description: 'Kilometraza od preuzimanja do isporuke'
+      - name: order_value
+        description: 'Vrednost porudzbine u RSD'
+      - name: trajanje_min
+        description: 'Trajanje dostave u min'
+      - name: kasni
+        description: 'Da li dostava kasni'
+
+  - name: dim_zona
+    description: 'Zone dostave sa regionima kojima pripadaju'
+    columns:
+      - name: zona_key
+        description: 'Jedinstveni identifikator zone'
+      - name: zone
+        description: 'Naziv zone'
+      - name: region
+        description: 'Region kom zona pripada'
+    
+  - name: dim_kurirska_sluzba
+    description: 'Podaci o kurirskim sluzbama'
+    columns:
+      - name: sluzba_key
+        description: 'Jedinstveni identifikator kurirske sluzbe'
+      - name: naziv
+        description: 'Naziv kurirske sluzbe'
+      - name: obecano_vreme_min
+        description: 'Obecano vreme dostave kurirske sluzbe u minutima'
+      - name: obecano_vreme_h
+        description: 'Obecano vreme dostave kurirske sluzbe u satima'
+
+  - name: dim_region
+    description: 'Podaci o regionima'
+    columns:
+      - name: region
+        description: 'Naziv regiona'
+      - name: broj_zona
+        description: 'Broj zona dostave u okviru regiona'
+
+  - name: fact_mesecne_dostave_po_zoni
+    description: >-
+      Jedan red = jedna kombinacija meseca i zone preuzimanja. Model je materijalizovan
+      kao inkremental, tj pri prvom pokretanju se obradjuju svi podaci, a pri svakom narednom
+      pokretanju podaci za poslednji obradjeni mesec i sve novije mesece.
+      Unique key je kombinacija mesec_key i zona_key. 
+    columns:
+      - name: mesec_key
+        description: 'Mesec preuzimanja dostave u formatu yyyy-mm'
+      - name: zona_key
+        description: 'Identifikator zone preuzimanja dostave'
+      - name: broj_dostava
+        description: 'Broj dostava za odredjenu zonu u odredjenom mesecu'
+      - name: ukupna_udaljenost_km
+        description: 'Zbir predjenih kilometara za odredjenu zonu u odredjenom mesecu'
+      - name: prosecna_udaljenost_km
+        description: 'Prosecna udaljenost dostave u km za odredjenu zonu u odredjenom mesecu, zaokruzena na dve decimale'
+      
+  - name: agg_dostave_po_nacinu_placanja
+    description: 'Jedan red = jedan nacin placanja. Model je materijalizovan kao view.'
+    columns:
+      - name: payment_type
+        description: 'Tip placanja'
+      - name: broj_dostava
+        description: 'Ukupan broj dostava za odredjeni nacin placanja'
+      - name: ukupna_vrednost
+        description: 'Ukupna vrednost porudzbina u RSD za odredjeni nacin placanja'
+      - name: prosecna_vrednost_dostave
+        description: 'Prosecna vrednost porudzbine u RSD za odredjeni nacin placanja'
+      - name: procenat_u_ukupnom_broju
+        description: 'Procentualno ucesce dostava za odredjeni nacin placanja u ukupnom broju dostava, zaokruzeno na dve decimale'
+  
+  - name: agg_vrednost_po_sluzbi
+    description: 'Jedan red = jedna kurirska sluzba. Prikaz ukupnog broja dostava, naplacenog iznosa i broja dostava za odabrane zone isporuke.'
+    columns:
+      - name: naziv
+        description: 'Naziv kurirske sluzbe'
+      - name: broj_dostava
+        description: 'Ukupan broj dostava kurirske sluzbe'
+      - name: ukupan_delivery_fee
+        description: 'Ukupan iznos naplacen za dostave kurirske sluzbe u RSD'
+      - name: zona_1
+        description: 'Broj dostava kurirske sluzbe u zoni isporuke sa identifikatorom 1'
+      - name: zona_2
+        description: 'Broj dostava kurirske sluzbe u zoni isporuke sa identifikatorom 2'
+      - name: zona_3
+        description: 'Broj dostava kurirske sluzbe u zoni isporuke sa identifikatorom 3'
+
+  - name: agg_dostave_po_zoni
+    description: >
+      Jedan red = jedna zona preuzimanja.
+      Ukoliko je promenljiva samo_skupi_paketi postavljena na true, model obuhvata samo dostave cija je vrednost
+      porudzbine veca od 1000 RSD. Ukoliko je postavljena na false, model obuhvata sve dostave.
+    columns:
+      - name: zona_key
+        description: 'Identifikator zone preuzimanja'
+      - name: broj_dostava
+        description: 'Ukupan broj dostava za odredjenu zonu'
+      - name: prosecna_vrednost_dostave
+        description: 'Prosecna vrednost porudzbine u RSD za odredjenu zonu'
+      - name: prosecno_trajanje_min
+        description: 'Prosecno trajanje dostave u minutima za odredjenu zonu'

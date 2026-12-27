@@ -1,0 +1,15 @@
+{{ config(materialized='incremental', unique_key=['mesec_key', 'zona_key']) }}
+
+select 
+    date_format(datum_key, 'yyyy-MM') as mesec_key,
+    pickup_zona_key as zona_key,
+    count(delivery_id) as broj_dostava,
+    sum(delivery_distance) as ukupna_udaljenost_km,
+    round(avg(delivery_distance), 2) as prosecna_udaljenost_km
+from {{ ref('fact_dostave') }}
+
+{% if is_incremental() %}
+where date_format(datum_key, 'yyyy-MM') >= (select max(mesec_key) from {{ this }})
+{% endif %}
+
+group by 1, 2
